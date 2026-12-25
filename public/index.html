@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL Auction | Made by Gnaaneswaran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="blue">
+
+<div class="floating-controls">
+  <button class="float-btn" id="soundToggleBtn" onclick="toggleSound()">Sound: On</button>
+  <div class="theme-drawer">
+    <button class="theme-drawer-toggle" id="themeDrawerBtn" onclick="toggleThemeDrawer()">
+      <span>Themes</span><span id="themeDrawerArrow">&#9652;</span>
+    </button>
+    <div class="theme-panel-body collapsed" id="themePanelBody">
+      <div class="theme-switcher" title="Base Themes">
+        <button class="theme-chip" data-theme-opt="light" onclick="setTheme('light')">White</button>
+        <button class="theme-chip" data-theme-opt="black" onclick="setTheme('black')">Black</button>
+        <button class="theme-chip active" data-theme-opt="blue" onclick="setTheme('blue')">Blue</button>
+        <button class="theme-chip" data-theme-opt="red" onclick="setTheme('red')">Red</button>
+      </div>
+      <div class="team-theme-strip" title="Team Themes">
+        <button class="team-chip" data-theme-opt="csk" onclick="setTheme('csk')">CSK</button>
+        <button class="team-chip" data-theme-opt="mi" onclick="setTheme('mi')">MI</button>
+        <button class="team-chip" data-theme-opt="rcb" onclick="setTheme('rcb')">RCB</button>
+        <button class="team-chip" data-theme-opt="kkr" onclick="setTheme('kkr')">KKR</button>
+        <button class="team-chip" data-theme-opt="dc" onclick="setTheme('dc')">DC</button>
+        <button class="team-chip" data-theme-opt="pbks" onclick="setTheme('pbks')">PBKS</button>
+        <button class="team-chip" data-theme-opt="rr" onclick="setTheme('rr')">RR</button>
+        <button class="team-chip" data-theme-opt="srh" onclick="setTheme('srh')">SRH</button>
+        <button class="team-chip" data-theme-opt="gt" onclick="setTheme('gt')">GT</button>
+        <button class="team-chip" data-theme-opt="lsg" onclick="setTheme('lsg')">LSG</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<header id="appHeader" class="hidden">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark"><img src="https://st2.depositphotos.com/1686208/7428/v/450/depositphotos_74288543-stock-illustration-auction.jpg" alt="Auction Logo" onerror="this.style.display='none';this.parentElement.textContent='IA';"></div>
+      <div>
+        <div class="brand-title serif">IPL Auction</div>
+        <div class="brand-sub">Made by Gnaaneswaran | Room <span id="headerRoomCode" class="num">PAVN</span></div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="auction" onclick="switchTab('auction')">Auction Room</button>
+      <button class="tab-btn" data-tab="franchises" onclick="switchTab('franchises')">10 Franchises</button>
+      <button class="tab-btn" data-tab="analyzer" onclick="switchTab('analyzer')">Squad Analyzer</button>
+      <button class="tab-btn" data-tab="fantasy" onclick="switchTab('fantasy')">Fantasy League</button>
+    </nav>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-gold" style="padding:6px 12px;font-size:12px;" onclick="openInviteModal()">Invite Friends</button>
+      <button class="btn btn-outline" id="lobbyBackBtn" style="padding:6px 12px;font-size:12px;" onclick="backToLobby()">Lobby</button>
+      <button class="btn btn-outline" style="padding:6px 12px;font-size:12px;" onclick="downloadSquadDoc(state.myTeam)" title="Save my squad">Download Squad</button>
+      <div class="user-pill" id="headerUserPill"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- LOBBY / CREATE ROOM -->
+  <section id="lobbySection" class="room-create-layout">
+    <div class="editorial-pitch">
+      <span class="badge green">Final Locked Roster &middot; 249 Players</span>
+      <h1 class="serif">IPL Auction</h1>
+      <p>Made by <strong>Gnaaneswaran</strong>. Create a private or public auction room, invite your friends with a room link, claim one of the 10 IPL franchises, and draft from the locked 249-player pool.</p>
+      <div class="spec-strip">
+        <div class="spec-item"><strong class="num">Rs 120 Cr</strong>Total Purse (80 Cr Marquee Cap)</div>
+        <div class="spec-item"><strong class="num" id="lobbyPoolCount">249</strong>Locked Official Pool Players</div>
+        <div class="spec-item"><strong class="num">18 to 25</strong>Squad Size (Max 8 Overseas)</div>
+        <div class="spec-item"><strong class="num">85 / 15%</strong>1-12 Lineup vs Bench Weight</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="serif" id="lobbyCardTitle" style="font-size:22px;margin-bottom:14px;">Create / Join Auction Room</h3>
+      <label style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">Manager Nickname</label>
+      <input type="text" id="nicknameInput" placeholder="Your name in the bidding room" style="margin:6px 0 14px;">
+
+      <label style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">Room Code (optional to join existing)</label>
+      <input type="text" id="roomCodeInput" placeholder="Leave blank for new room" style="margin:6px 0 14px;text-transform:uppercase;">
+
+      <label style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">Claim Franchise</label>
+      <div class="team-grid" id="lobbyTeamGrid"></div>
+
+      <div id="hostRoomSettings" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+        <label style="font-size:12px;font-weight:600;">Bid Clock
+          <select id="initTimerSelect" style="margin-top:4px;">
+            <option value="5">5 seconds</option>
+            <option value="10" selected>10 seconds</option>
+            <option value="15">15 seconds</option>
+          </select>
+        </label>
+        <label style="font-size:12px;font-weight:600;">Room Access
+          <select id="initPrivacySelect" style="margin-top:4px;">
+            <option value="private">Private Link</option>
+            <option value="public">Public Room</option>
+          </select>
+        </label>
+      </div>
+      <div id="guestInviteBanner" class="guest-badge-bar hidden">
+        <span>Invited to live room — Host controls are locked for players.</span>
+      </div>
+
+      <button class="btn btn-primary" id="lobbySubmitBtn" style="width:100%;padding:12px;" onclick="createWaitingRoom()">Create Room &amp; Wait for Players</button>
+    </div>
+  </section>
+
+  <!-- WAITING ROOM -->
+  <section id="waitingRoomSection" class="card hidden" style="max-width:920px;margin:24px auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+      <div>
+        <span class="badge gold">Waiting Lobby</span>
+        <h2 class="serif" style="font-size:28px;margin-top:6px;">Room <span id="waitRoomCode" class="num">PAVN</span></h2>
+        <div style="font-size:13px;color:var(--ink-muted);">Players are joining. The 249-player auction pool stays hidden until the host clicks Start Auction.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="openInviteModal()">Invite Friends</button>
+        <button class="btn btn-primary host-only" onclick="startAuctionFromLobby()">Start Auction</button>
+      </div>
+    </div>
+    <div class="team-grid" id="waitingSeatsGrid"></div>
+  </section>
+
+  <!-- TAB: AUCTION ROOM -->
+  <section id="tab-auction" class="hidden">
+    <div id="auctionEndedBanner" class="ended-banner hidden">
+      <div>
+        <strong>Auction Permanently Ended</strong>
+        <div style="font-size:12px;color:var(--ink-muted);">This room is locked and cannot be rejoined. View final rankings or start a brand-new auction.</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" onclick="switchTab('analyzer')">View Rankings</button>
+        <button class="btn btn-primary" onclick="startNewAuction()">Start New Auction</button>
+      </div>
+    </div>
+
+    <div class="card host-bar">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <span class="serif" style="font-weight:700;color:var(--gold);">Host Controls</span>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;">
+          Clock
+          <select id="timerSelect" class="host-only" style="width:auto;padding:5px 10px;" onchange="changeTimerSetting()">
+            <option value="5">5 seconds</option>
+            <option value="10" selected>10 seconds</option>
+            <option value="15">15 seconds</option>
+          </select>
+        </label>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="aiToggle" class="host-only" checked> AI bidders for empty seats
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline host-only" onclick="shuffleCurrentSet()">Shuffle Sets</button>
+        <button class="btn btn-outline host-only" id="pauseBtn" onclick="togglePause()">Pause</button>
+        <button class="btn btn-danger host-only" id="endAuctionBtn" onclick="endAuction()">End Auction &amp; Rank</button>
+      </div>
+    </div>
+
+    <div class="auction-grid">
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card" id="liveLotCard">
+          <div class="lot-header">
+            <div><strong id="lotNumber">Lot 001</strong> &middot; <span id="lotSetName" style="color:var(--accent);font-weight:600;">Marquee 1</span></div>
+            <div><span id="resolvedCount" class="num">0 / 0</span> Resolved &middot; Clock <strong id="clockDisplay" class="num" style="color:var(--gold);font-size:15px;">10s</strong></div>
+          </div>
+          <div id="auctionStatusBanner" class="status-banner hidden"></div>
+          <div id="stageContent"></div>
+        </div>
+
+        <div class="card">
+          <div class="pool-controls">
+            <div class="pool-tabs">
+              <button class="pool-tab active" data-ptab="upcoming" onclick="switchPoolTab('upcoming')">Upcoming (<span id="countUpcoming">0</span>)</button>
+              <button class="pool-tab" data-ptab="sold" onclick="switchPoolTab('sold')">Sold (<span id="countSold">0</span>)</button>
+              <button class="pool-tab" data-ptab="unsold" onclick="switchPoolTab('unsold')">Unsold (<span id="countUnsold">0</span>)</button>
+            </div>
+            <select id="setFilterSelect" style="width:205px;padding:7px 10px;" onchange="renderPool()"></select>
+            <input type="text" id="poolSearchInput" placeholder="Search player..." style="width:180px;padding:7px 12px;" oninput="renderPool()">
+          </div>
+          <div class="pool-list" id="poolList"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: LINEUP 1-12 & BIDDING ROOM FEED -->
+      <aside class="card" style="position:sticky;top:84px;">
+        <div class="side-tabs-3">
+          <button class="side-tab active" id="stLedger" onclick="switchSideTab('ledger')">Bidding Room</button>
+          <button class="side-tab" id="stChat" onclick="switchSideTab('chat')">Chat Room</button>
+          <button class="side-tab" id="stXi" onclick="switchSideTab('xi')">Lineup (<span id="xiCountLabel">0/12</span>)</button>
+        </div>
+
+        <div id="sideLedgerPane">
+          <div class="invite-bar">
+            <div>
+              <div style="font-size:10px;text-transform:uppercase;color:var(--ink-muted);font-weight:700;">Room Code</div>
+              <div class="invite-code" id="sideRoomCode">IPL</div>
+            </div>
+            <button class="btn btn-outline" style="padding:5px 10px;font-size:11px;" onclick="copyInviteLink()">Copy Link</button>
+          </div>
+
+          <div class="feed-section-label">Last 5 Sold</div>
+          <div class="sold-stack" id="lastSoldList"></div>
+
+          <div class="feed-section-label">Ongoing Bids (Last 4)</div>
+          <div class="sold-stack" id="bidLedger"></div>
+
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;color:var(--ink-muted);margin-bottom:6px;text-transform:uppercase;">Your Purse &amp; Quotas</div>
+            <div id="myPurseCard"></div>
+          </div>
+        </div>
+
+        <div id="sideChatPane" class="hidden">
+          <div class="feed-section-label" style="margin-top:0;">Room Chat (Last 20)</div>
+          <div class="chat-messages" id="roomChatMessages" style="max-height:360px;min-height:240px;"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Message the room..." onkeydown="if(event.key==='Enter')sendChatMessage()">
+            <button class="btn btn-primary" style="padding:6px 12px;font-size:12px;" onclick="sendChatMessage()">Send</button>
+          </div>
+        </div>
+
+        <div id="sideXiPane" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:12px;color:var(--ink-muted);">Drag players to reorder <strong>1-11 + Impact (12)</strong>. Max <strong>4 OS</strong> in 1-12.</span>
+            <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="downloadSquadDoc(state.myTeam)">Save</button>
+          </div>
+          <div id="xiBuilderList" style="max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:4px;"></div>
+        </div>
+      </aside>
+    </div>
+  </section>  </section>
+
+  <!-- TAB: 10 FRANCHISES -->
+  <section id="tab-franchises" class="hidden">
+    <div id="franchisesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;"></div>
+  </section>
+
+  <!-- TAB: SQUAD ANALYZER -->
+  <section id="tab-analyzer" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <h2 class="serif">Post-Auction AI Squad Analyzer</h2>
+          <p style="font-size:13px;color:var(--ink-muted);">Role-aware 100-point composition index: Openers, Middle Order, Finishers, All-Rounders, Spinners, Pacers, Bench (15% weight), Role Suitability, plus Purse Value &amp; Overseas Balance.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="statsCategorySelect" style="width:160px;" onchange="renderAnalyzer()">
+            <option value="ipl">IPL</option>
+          </select>
+          <button class="btn btn-primary" onclick="startNewAuction()">Start New Auction</button>
+        </div>
+      </div>
+      <div id="analyzerContent"></div>
+    </div>
+  </section>
+
+  <!-- TAB: FANTASY LEAGUE -->
+  <section id="tab-fantasy" class="hidden">
+    <div class="fantasy-grid">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div>
+            <h2 class="serif">Fantasy League Rankings (2026)</h2>
+            <p style="font-size:13px;color:var(--ink-muted);">Two sections: Playing 11-12 (max 4 OS) and Whole Squad, using 2026 IPL season stats (+6 for fours, +8 for sixes).</p>
+          </div>
+        </div>
+        <div id="fantasyRankingsContent"></div>
+      </div>
+
+      <aside class="card" style="position:sticky;top:84px;">
+        <h3 class="serif" style="font-size:18px;margin-bottom:10px;">Fantasy Scoring System</h3>
+        <select id="scoringSectionSelect" style="margin-bottom:12px;" onchange="renderScoringTable()">
+          <option value="batting">1. Batting Points</option>
+          <option value="sr">2. Strike Rate Points</option>
+          <option value="bowling">3. Bowling Points</option>
+          <option value="economy">4. Economy Rate Points</option>
+          <option value="fielding">5. Fielding &amp; Other Points</option>
+        </select>
+        <div id="scoringTableWrap"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- INVITE FRIENDS MODAL -->
+<div id="inviteModal" class="modal-backdrop hidden">
+  <div class="card modal">
+    <span class="badge gold">Invite Friends</span>
+    <h3 class="serif" style="margin:8px 0 6px;">Share Your Auction Room</h3>
+    <p style="font-size:13px;color:var(--ink-muted);margin-bottom:14px;">Share the room code or link with your 9 friends so they can claim a franchise and join.</p>
+    <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;">
+      <div style="font-size:11px;color:var(--ink-muted);text-transform:uppercase;font-weight:700;">Room Code</div>
+      <div class="invite-code" id="modalRoomCode" style="font-size:22px;">PAVN</div>
+    </div>
+    <input type="text" id="inviteLinkInput" readonly style="margin-bottom:12px;font-size:12px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="document.getElementById('inviteModal').classList.add('hidden')">Close</button>
+      <button class="btn btn-outline" onclick="shareWhatsApp()">Share on WhatsApp</button>
+      <button class="btn btn-primary" onclick="copyInviteLink()">Copy Invite Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- Unsold Re-Auction Auto Popup -->
+<div id="unsoldPopup" class="modal-backdrop hidden">
+  <div class="card modal">
+    <span class="badge gold">Requested Unsold Re-Auction</span>
+    <h3 class="serif" style="margin:8px 0 6px;">Player Brought Back to the Block</h3>
+    <p id="unsoldPopupText" style="font-size:14px;color:var(--ink-muted);margin-bottom:18px;"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeUnsoldPopup(false)">Skip</button>
+      <button class="btn btn-primary" onclick="closeUnsoldPopup(true)">Put On Block Now</button>
+    </div>
+  </div>
+</div>
+
+<script src="players.js"></script>
+<script src="app.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="online.js"></script>
+</body>
+</html>
