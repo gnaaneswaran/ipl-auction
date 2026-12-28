@@ -1,0 +1,1 @@
+{"name": "IPL Auction", "short_name": "Auction", "start_url": "/", "display": "standalone", "background_color": "#0B1426", "theme_color": "#12203A", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

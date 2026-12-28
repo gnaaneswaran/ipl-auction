@@ -1,0 +1,57 @@
+/* v2: liquid glass, compact auction, phone layout */
+body{background-image:radial-gradient(60vw 50vh at 10% 0,var(--accent-soft),transparent),radial-gradient(60vw 50vh at 95% 90%,rgba(56,189,248,.16),transparent);background-attachment:fixed}
+header,.card,.modal,#miniBar,.theme-panel-body,#poolCard{background:color-mix(in srgb,var(--surface) 62%,transparent);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),var(--shadow)}
+main{padding:14px}
+.header-inner{padding:8px 16px}
+.host-bar{padding:6px 12px;margin-bottom:10px;gap:8px;font-size:12px}
+.host-bar .btn{padding:5px 10px;font-size:12px}
+#liveLotCard{padding:14px}
+.lot-header{padding-bottom:6px;margin-bottom:8px}
+#stageContent .stats-grid,#lobbyBackBtn{display:none!important}
+.player-stage{grid-template-columns:minmax(0,1fr) 270px 220px!important;gap:10px}
+.bid-box{height:132px;overflow:hidden;min-width:0}
+.bid-box .holder{height:36px;line-height:1.2}
+.bid-box .holder span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.progress-bar-thin{height:12px;margin:12px 0 8px}
+.auction-grid{grid-template-columns:minmax(0,1fr) 330px}
+#poolCard{position:fixed;right:10px;top:80px;bottom:10px;width:min(440px,calc(100% - 20px));z-index:150;overflow-y:auto;display:none}
+#poolCard.open{display:block}
+#franchisesGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important}
+#franchisesGrid .card{padding:10px;min-width:0}
+#franchisesGrid .card>div:first-child{flex-wrap:wrap;gap:8px!important;align-content:flex-start;min-height:118px}
+#franchisesGrid .card>div:first-child>div:nth-child(2){flex:1 1 0!important;min-width:0}
+#franchisesGrid .serif{font-size:14px!important;line-height:1.25;overflow-wrap:break-word}
+#franchisesGrid .card>div:first-child>div:last-child{width:100%}
+header .floating-controls{position:relative;inset:auto;flex-direction:row;align-items:center}
+header .theme-panel-body{position:absolute;right:0;top:40px;padding:10px;border-radius:16px;z-index:250;width:max-content}
+#miniBar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:140;display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:18px;max-width:640px;margin:auto}
+#miniBar div{flex:1;min-width:0;font-size:13px}
+#miniBar strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn,.float-btn{touch-action:manipulation}
+@media(max-width:1200px){#franchisesGrid .card>div:first-child{min-height:150px}}
+@media(max-width:899px){
+ .auction-grid,.player-stage{grid-template-columns:minmax(0,1fr)!important}
+ #franchisesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .auction-grid aside{position:static!important}
+}
+@media(max-width:600px){
+ main{padding:8px 8px 90px}
+ header{position:static}
+ .header-inner{padding:6px 8px;gap:6px}
+ .brand-sub{font-size:10px}
+ nav.tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+ .tab-btn{white-space:nowrap;padding:7px 9px;font-size:12px}
+ .player-stage{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #myPurseCard{grid-column:1/-1;order:3;max-width:none}
+ .player-stage h2{font-size:22px!important}
+ .bid-box{padding:8px}.bid-box .amount{font-size:22px}
+ .quota{padding:2px 6px}.quota strong{font-size:12px}
+ .big-bid{padding:12px 34px!important}
+ .action-row{gap:6px}
+ #roomChatMessages{min-height:120px!important;max-height:180px!important}
+ input,select{font-size:16px!important}
+}
+#statsModal .modal{position:relative}
+#statsModal h3{padding-right:44px}
+.x-close{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.name-hint{font-size:12px;font-weight:600;color:var(--gold);margin:2px 0 4px}
