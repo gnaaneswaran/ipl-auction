@@ -1,0 +1,16 @@
+/* slightly brighter black, red and blue; readable gold for Gujarat */
+body[data-theme="black"]{--bg:#060607;--surface:#121214;--surface-2:#1e1e21;--ink-muted:#b0b0b4}
+body[data-theme="red"]{--bg:#1a080b;--surface:#290e12;--surface-2:#3a141a;--ink-muted:#d2acb0}
+body[data-theme="blue"]{--bg:#0f1b31;--surface:#17284a;--surface-2:#21365d;--ink-muted:#a9b8ce}
+body[data-theme="gt"]{--accent:#d3bb83;--gold:#e3cd96}
+.badge{white-space:nowrap}
+.modal-backdrop{z-index:500!important}
+.modal{max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+.x-close{position:sticky;float:right;top:0;right:0;z-index:2}
+#poolCard{z-index:350}
+.pool-tools{display:flex;justify-content:space-between;gap:10px;padding:10px;margin-bottom:12px;border:1px solid var(--border);border-radius:18px;background:var(--surface-2)}
+.pool-tools .btn{flex:1;border-radius:12px}
+.spectator .action-row,.spectator #miniBar button,.spectator .host-bar,.spectator #watermark,.spectator [data-tab="trade"]{display:none!important}
+.spectator #xiBuilderList,.spectator #myPurseCard{display:none!important}
+.spectator .player-stage{grid-template-columns:minmax(0,1fr) 220px!important}
+@media(max-width:600px){.spectator .player-stage{grid-template-columns:minmax(0,1fr)!important}}

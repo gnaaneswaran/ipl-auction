@@ -74,12 +74,21 @@ io.on('connection', socket => {
     seat(socket, room, d.team, d.name, reply);
   });
 
+  on('watch', (d, reply) => {        // spectators get updates but hold no seat
+    const room = rooms.get(clean(d.code, 8).toUpperCase());
+    if (!room) return reply({ error: 'Room not found.' });
+    if (room.banned.has(socket.data.pid)) return reply({ error: 'The host removed you from this room.' });
+    socket.data.code = room.code;
+    socket.join(room.code);
+    reply({ room: view(room), snap: room.snap });
+  });
+
   on('list', (d, reply) => {
     reply([...rooms.values()].filter(r => r.public && socketsOf(r.code).length).map(r => {
       const host = TEAMS.map(t => r.seats[t]).find(s => s && s.pid === r.hostPid);
       return { code: r.code, host: host ? host.name : 'Host', players: Object.keys(r.seats).length,
         started: r.started, banned: r.banned.has(socket.data.pid) };
-    }).filter(r => !r.banned && r.players < 10));
+    }).filter(r => !r.banned));
   });
 
   on('find', (d, reply) => {

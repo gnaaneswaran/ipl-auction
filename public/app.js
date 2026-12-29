@@ -1,4 +1,4 @@
-const AUCTION_SET_ORDER = ['Marquee 1', 'Marquee 2', 'Marquee 3', 'Marquee 4', 'Batters', 'Marquee 5', 'Marquee 6', 'All-rounders', 'Wicketkeepers', 'Bowlers 1', 'Bowlers 2'];
+const AUCTION_SET_ORDER = ['Marquee 1', 'Marquee 2', 'Marquee 3', 'Marquee 4', 'Marquee 5', 'Marquee 6', 'Batters', 'Bowlers 1', 'Bowlers 2', 'All-rounders', 'Wicketkeepers'];
 // Marquee groups are numbered in auction order (players in each group are unchanged)
 const SET_LABEL = { 'Marquee 6': 'Marquee 2', 'Marquee 5': 'Marquee 3', 'Marquee 2': 'Marquee 4', 'Marquee 3': 'Marquee 5', 'Marquee 4': 'Marquee 6' };
 // IPL Auction | Created by Gnaaneswaran
@@ -336,8 +336,8 @@ function canTeamBid(teamId, player, amountL) {
   if (player.nat === 'OS' && t.overseas >= 8) return { ok: false, reason: 'Overseas cap (8 max)' };
   if (amountL > t.purseL) return { ok: false, reason: 'Insufficient purse' };
   if (player.isMarquee && (t.marqueeSpentL + amountL > 8000)) return { ok: false, reason: 'Strict 80 Cr Marquee ceiling' };
-  if (amountL >= 2000 && amountL <= 3000 && t.tier20to30 >= 1) return { ok: false, reason: 'Max 1 player in 20-30 Cr' };
-  if (amountL >= 1500 && amountL < 2000 && t.tier15to20 >= 4) return { ok: false, reason: 'Max 4 players in 15-20 Cr' };
+  if (amountL >= 2000 && t.tier20to30 >= 1) return { ok: false, reason: 'Max 1 player in 20+ Cr' };
+  if (amountL >= 1500 && t.tier15to20 >= 4) return { ok: false, reason: 'Max 4 players in 15+ Cr' };
   return { ok: true };
 }
 
@@ -433,8 +433,8 @@ function finalizeLot() {
     const t = state.teams[state.currentLeader];
     t.purseL -= pl.soldL;
     if (pl.isMarquee) t.marqueeSpentL += pl.soldL; else t.nonMarqueeSpentL += pl.soldL;
-    if (pl.soldL >= 2000 && pl.soldL <= 3000) t.tier20to30++;
-    else if (pl.soldL >= 1500 && pl.soldL < 2000) t.tier15to20++;
+    if (pl.soldL >= 2000) t.tier20to30++;
+    if (pl.soldL >= 1500) t.tier15to20++;
     if (pl.nat === 'OS') t.overseas++;
     t.players.push(pl);
     const meta = TEAMS.find(x => x.id === state.currentLeader);
@@ -604,7 +604,7 @@ function renderMyPurse() {
   const tile = (k, v) => `<div class="quota"><span>${k}</span><strong>${v}</strong></div>`;
   card.innerHTML = `<div class="quota-title">Your Purse &amp; Quotas</div><div class="quota-grid">
     ${tile('Purse Left', formatINR(t.purseL))}${tile('Squad', `${t.players.length}/25`)}${tile('Overseas', `${t.overseas}/8`)}
-    ${tile('Marquee / 80 Cr', formatINR(t.marqueeSpentL))}${tile('20-30 Cr', `${t.tier20to30}/1`)}${tile('15-20 Cr', `${t.tier15to20}/4`)}</div>`;
+    ${tile('Marquee / 80 Cr', formatINR(t.marqueeSpentL))}${tile('20+ Cr', `${t.tier20to30}/1`)}${tile('15+ Cr', `${t.tier15to20}/4`)}</div>`;
 }
 
 function populateSetFilter() {
@@ -874,7 +874,7 @@ function renderFranchises() {
     `;
   }).join('');
 }
-const TOP_ORDER_CORE = new Set(['virat_kohli', 'rohit_sharma', 'shubman_gill', 'sai_sudharsan', 'yashasvi_jaiswal', 'ruturaj_gaikwad', 'finn_allen', 'devon_conway', 'abhishek_sharma', 'vaibhav_sooryavanshi']);
+const TOP_ORDER_CORE = new Set(['virat_kohli', 'rohit_sharma', 'shubman_gill', 'sai_sudharsan', 'yashasvi_jaiswal', 'ruturaj_gaikwad', 'finn_allen', 'devon_conway', 'abhishek_sharma', 'vaibhav_sooryavanshi', 'sanju_samson', 'tim_seifert', 'prabhsimran_singh', 'priyansh_arya']);
 const FLEX_WK_CORE = new Set(['kl_rahul', 'rishabh_pant', 'sanju_samson', 'jos_buttler', 'quinton_de_kock', 'phil_salt', 'ishan_kishan']);
 const FINISHER_CORE = new Set(['rinku_singh', 'shivam_dube', 'shashank_singh', 'david_miller', 'tim_david', 'tristan_stubbs', 'rahul_tewatia', 'ashutosh_sharma', 'ramandeep_singh']);
 
@@ -882,7 +882,7 @@ function roleFitMultiplier(pl, slot) {
   if (!slot || slot > 12) return 1.0;
   const id = pl.id;
   if (slot <= 3) {
-    if (TOP_ORDER_CORE.has(id) || FLEX_WK_CORE.has(id) || pl.role === 'Batter') return 1.12;
+    if (TOP_ORDER_CORE.has(id) || FLEX_WK_CORE.has(id) || pl.role === 'Batter' || pl.role === 'WK-batter') return 1.12;
     if (pl.role === 'Pace bowler' || pl.role === 'Spin bowler') return 0.55;
     return 0.90;
   }
@@ -924,7 +924,7 @@ function seasonStat(id, year) {
   return row ? Object.fromEntries(STAT_COLS.map((c, i) => [c, row[i]])) : {};
 }
 const DEPTS = [
-  ['Openers', 3, p => TOP_ORDER_CORE.has(p.id) || (p.role === 'Batter' && p.isMarquee)],
+  ['Openers', 3, p => TOP_ORDER_CORE.has(p.id) || p.role === 'WK-batter' || (p.role === 'Batter' && p.isMarquee)],
   ['Middle', 4, p => (p.role === 'Batter' || p.role === 'WK-batter') && !TOP_ORDER_CORE.has(p.id)],
   ['Finishers', 3, p => FINISHER_CORE.has(p.id) || p.role === 'All-rounder'],
   ['All-rounders', 3, p => p.role === 'All-rounder'],
@@ -937,11 +937,8 @@ function renderAnalyzer() {
     const t = state.teams[tm.id], map = state.lineup[tm.id] || {};
     const sorted = [...t.players].sort((a, b) => playerRating(b) - playerRating(a));
     const xi = sorted.filter(p => map[p.id]);
-    sorted.filter(p => !map[p.id]).forEach(p => {   // fill empty slots, keeping max 4 overseas
-      if (xi.length < 12 && (p.nat !== 'OS' || xi.filter(x => x.nat === 'OS').length < 4)) xi.push(p);
-    });
     const bench = sorted.filter(p => !xi.includes(p));
-    const depts = DEPTS.map(([, n, match]) => sum(sorted.filter(match).slice(0, n)) / n);
+    const depts = DEPTS.map(([, n, match]) => sum(xi.filter(match).slice(0, n)) / n);
     const roleFit = xi.length ? Math.min(100, Math.round(xi.reduce((n, p) => n + roleFitMultiplier(p, map[p.id] || 5), 0) / xi.length * 88)) : 0;
     return { tm, t, depts, roleFit, xiRaw: sum(xi) / 12, benchRaw: sum(bench) / 13, ok: t.players.length >= 18 && t.players.some(p => p.role === 'WK-batter') };
   });
@@ -951,7 +948,7 @@ function renderAnalyzer() {
   rows.forEach(r => {
     r.dept = deptScore.map(f => Math.round(f(r)));
     r.comp = Math.round(r.dept.reduce((a, b) => a + b, 0) / r.dept.length);
-    r.xi = xi10(r); r.bench = bench10(r); r.final = 0.9 * r.xi + 0.1 * r.bench;
+    r.xi = xi10(r); r.bench = bench10(r); r.final = r.xi;
   });
   const rankIn = (i, r) => r.dept[i] ? 1 + rows.filter(x => x.dept[i] > r.dept[i]).length : '-';
   rows.sort((a, b) => (b.ok - a.ok) || b.final - a.final);

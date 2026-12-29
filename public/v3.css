@@ -1,0 +1,29 @@
+[data-theme="csk"]{--p:#F9CD05;--s:#1D418C}
+[data-theme="dc"]{--p:#17479E;--s:#EF1B23}
+[data-theme="gt"]{--p:#1B2133;--s:#B3995D}
+[data-theme="kkr"]{--p:#3A225D;--s:#B3A123}
+[data-theme="lsg"]{--p:#0057E2;--s:#F26522}
+[data-theme="mi"]{--p:#004BA0;--s:#D1AB3E}
+[data-theme="pbks"]{--p:#DD1F2D;--s:#D4AF37}
+[data-theme="rr"]{--p:#EA1A85;--s:#254AA5}
+[data-theme="rcb"]{--p:#EC1C24;--s:#000000}
+[data-theme="srh"]{--p:#FF822A;--s:#000000}
+body[data-theme="csk"],body[data-theme="dc"],body[data-theme="gt"],body[data-theme="kkr"],body[data-theme="lsg"],body[data-theme="mi"],body[data-theme="pbks"],body[data-theme="rr"],body[data-theme="rcb"],body[data-theme="srh"]{--bg:color-mix(in srgb,var(--p) 17%,#0f131c);--surface:color-mix(in srgb,var(--p) 22%,#181d29);--surface-2:color-mix(in srgb,var(--p) 31%,#202636);--border:color-mix(in srgb,var(--p) 40%,#2a3040);--accent:color-mix(in srgb,var(--p) 55%,#dfe4ee);--gold:color-mix(in srgb,var(--p) 50%,#f1ead2);--accent-soft:color-mix(in srgb,var(--p) 22%,transparent);--ink:#f4f6fb;--ink-muted:#b9c0d0}
+body[data-theme="csk"] #myPurseCard,body[data-theme="dc"] #myPurseCard,body[data-theme="gt"] #myPurseCard,body[data-theme="kkr"] #myPurseCard,body[data-theme="lsg"] #myPurseCard,body[data-theme="mi"] #myPurseCard,body[data-theme="pbks"] #myPurseCard,body[data-theme="rr"] #myPurseCard,body[data-theme="rcb"] #myPurseCard,body[data-theme="srh"] #myPurseCard{background:linear-gradient(135deg,color-mix(in srgb,var(--s) 62%,#11151f),color-mix(in srgb,var(--s) 30%,#11151f))!important;color:#fff}
+header{z-index:300}
+.header-inner{position:relative}
+.btn-gold,header .btn{background:color-mix(in srgb,var(--surface-2) 70%,transparent);color:var(--ink);border:1px solid var(--gold)}
+select,.theme-panel-body{background:color-mix(in srgb,var(--surface-2) 70%,transparent)!important;color:var(--ink);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-radius:14px}
+option{background:var(--surface-2);color:var(--ink)}
+#myPurseCard{padding:8px}
+.quota{padding:3px 7px!important;white-space:nowrap}.quota strong{font-size:12px!important}
+#myPurseCard :has(>.quota){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+.up-next-mid{display:block;margin:0 auto 10px;min-width:240px;font-size:16px;padding:11px 24px}
+#watermark{position:fixed;left:50%;top:50%;width:min(70vw,520px);height:min(70vw,520px);transform:translate(-50%,-50%);background:center/contain no-repeat;opacity:.055;pointer-events:none;z-index:120}
+#soldFx{position:fixed;inset:0;z-index:400;display:grid;place-content:center;justify-items:center;gap:8px;pointer-events:none;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);color:#fff;animation:soldFx 2.6s forwards}
+#soldFx img{width:130px;height:130px;object-fit:contain}#soldFx b{font-size:48px;letter-spacing:4px}
+@keyframes soldFx{0%{opacity:0}12%,65%{opacity:1}100%{opacity:0}}
+.picks{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow:auto}.picks label{border:1px solid var(--border);border-radius:10px;padding:5px 8px;font-size:12px}
+.lineup-dd{margin-top:8px;font-size:12px}.lineup-dd summary{cursor:pointer;font-weight:700}
+.slot-no{color:var(--gold);font-weight:700;margin-right:5px}
+@media(max-width:600px){header{position:relative}header .floating-controls{position:static}header .theme-panel-body{left:8px;right:8px;top:100%;width:auto}#myPurseCard :has(>.quota){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
