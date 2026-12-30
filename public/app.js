@@ -875,6 +875,15 @@ function renderFranchises() {
   }).join('');
 }
 const TOP_ORDER_CORE = new Set(['virat_kohli', 'rohit_sharma', 'shubman_gill', 'sai_sudharsan', 'yashasvi_jaiswal', 'ruturaj_gaikwad', 'finn_allen', 'devon_conway', 'abhishek_sharma', 'vaibhav_sooryavanshi', 'sanju_samson', 'tim_seifert', 'prabhsimran_singh', 'priyansh_arya']);
+const isKeeper = p => p.role === 'WK-batter' || FLEX_WK_CORE.has(p.id);
+// best 12 by rating, with a wicketkeeper and at most 4 overseas
+function autoXI(sorted) {
+  const xi = [];
+  const add = p => { if (p && xi.length < 12 && !xi.includes(p) && (p.nat !== 'OS' || xi.filter(x => x.nat === 'OS').length < 4)) xi.push(p); };
+  add(sorted.find(isKeeper));
+  sorted.forEach(add);
+  return xi;
+}
 const FLEX_WK_CORE = new Set(['kl_rahul', 'rishabh_pant', 'sanju_samson', 'jos_buttler', 'quinton_de_kock', 'phil_salt', 'ishan_kishan']);
 const FINISHER_CORE = new Set(['rinku_singh', 'shivam_dube', 'shashank_singh', 'david_miller', 'tim_david', 'tristan_stubbs', 'rahul_tewatia', 'ashutosh_sharma', 'ramandeep_singh']);
 
@@ -936,11 +945,12 @@ function renderAnalyzer() {
   const rows = TEAMS.map(tm => {
     const t = state.teams[tm.id], map = state.lineup[tm.id] || {};
     const sorted = [...t.players].sort((a, b) => playerRating(b) - playerRating(a));
-    const xi = sorted.filter(p => map[p.id]);
+    const auto = !Object.keys(map).length;     // no lineup chosen yet: rank the best 12 picked
+    const xi = auto ? autoXI(sorted) : sorted.filter(p => map[p.id]);
     const bench = sorted.filter(p => !xi.includes(p));
     const depts = DEPTS.map(([, n, match]) => sum(xi.filter(match).slice(0, n)) / n);
     const roleFit = xi.length ? Math.min(100, Math.round(xi.reduce((n, p) => n + roleFitMultiplier(p, map[p.id] || 5), 0) / xi.length * 88)) : 0;
-    return { tm, t, depts, roleFit, xiRaw: sum(xi) / 12, benchRaw: sum(bench) / 13, ok: t.players.length >= 18 && t.players.some(p => p.role === 'WK-batter') };
+    return { tm, t, depts, roleFit, xiRaw: sum(xi) / 12, benchRaw: sum(bench) / 13, auto, ok: t.players.length >= 18 && t.players.some(isKeeper) };
   });
   // every score is measured against the best team in that column
   const scale = (get, out) => { const max = Math.max(...rows.map(get)); return r => max ? get(r) / max * out : 0; };
@@ -961,7 +971,7 @@ function renderAnalyzer() {
       <td><div class="dept-pills">${DEPTS.map(([name], d) => `<span class="dept-pill">${name} <strong>${r.dept[d]}</strong></span>`).join('')}</div></td>
       <td>${r.roleFit}/100</td><td>${r.xi.toFixed(1)}</td><td>${r.bench.toFixed(1)}</td>
       <td><strong style="color:var(--accent);">${r.final.toFixed(1)}/10</strong></td>
-      <td>${r.ok ? '<span class="badge green">Qualified</span>' : '<span class="badge red">DQ (needs 18 + keeper)</span>'}</td></tr>`).join('')}
+      <td>${r.ok ? '<span class="badge green">Qualified</span>' : '<span class="badge red">DQ (needs 18 + keeper)</span>'}${r.auto ? ' <span class="badge">Auto XI</span>' : ''}</td></tr>`).join('')}
     </tbody></table></div>
     <h3 class="serif" style="margin:22px 0 10px;">Department Rankings</h3>
     <div class="dept-boards">${DEPTS.map(([name], d) => `<div class="dept-board"><h4>${name}</h4>${[...rows].sort((a, b) => b.dept[d] - a.dept[d])

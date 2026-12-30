@@ -2,7 +2,8 @@ const path = require('path');
 const express = require('express');
 const app = express();
 const http = require('http').createServer(app);
-const io = require('socket.io')(http);
+// compressed messages keep big auction updates small and quick
+const io = require('socket.io')(http, { perMessageDeflate: { threshold: 1024 } });
 app.use(express.static(path.join(__dirname, 'public')));
 
 const TEAMS = ['CSK','MI','RCB','KKR','DC','PBKS','RR','SRH','GT','LSG'];
@@ -21,7 +22,37 @@ function view(room) {
 const update = room => io.to(room.code).emit('room', view(room));
 
 // Exactly one host tab runs the auction clock
+function announce(room, text) {
+  io.to(room.code).emit('notice', text);
+  if (room.engine) io.to(room.engine).emit('action', { type: 'system', text });
+}
+function handover(room) {          // give host control to another online manager
+  const next = socketsOf(room.code).find(s => s.data.pid !== room.hostPid && teamOf(room, s.data.pid));
+  if (!next) return;
+  if (room.engine) io.to(room.engine).emit('engine', { on: false });
+  room.engine = null;
+  room.hostPid = next.data.pid;
+  room.goneAt = 0;
+  update(room);
+  setEngine(room, next);
+  const team = teamOf(room, next.data.pid);
+  announce(room, `${team} (${room.seats[team].name}) is now the host`);
+}
+setInterval(() => rooms.forEach(room => {
+  const now = Date.now();
+  if (!socketsOf(room.code).some(s => s.data.pid === room.hostPid)) {
+    room.goneAt = room.goneAt || now;
+    // quick during an auction; patient in the waiting room so the host can go and share the code
+    if (now - room.goneAt >= (room.started ? 2000 : 30000)) handover(room);
+  } else {
+    room.goneAt = 0;
+    const s = room.snap;           // host still connected but its clock has frozen
+    if (room.started && s && !s.paused && !s.auctionEnded && now - room.snapAt > 6000) handover(room);
+  }
+}), 1000);
+
 function setEngine(room, socket) {
+  room.snapAt = Date.now();
   if (room.engine && room.engine !== socket.id) io.to(room.engine).emit('engine', { on: false });
   room.engine = socket.id;
   socket.emit('engine', { on: true, snap: room.snap });
@@ -31,6 +62,7 @@ function seat(socket, room, team, name, reply) {
   const pid = socket.data.pid;
   if (room.banned.has(pid)) return reply({ error: 'The host removed you from this room.' });
   let mine = teamOf(room, pid);          // same browser always gets the same team
+  const isNew = !mine;
   if (!mine) {
     if (!TEAMS.includes(team)) return reply({ error: 'Choose a team.' });
     if (room.seats[team]) return reply({ error: 'That team is already taken.' });
@@ -44,10 +76,16 @@ function seat(socket, room, team, name, reply) {
           room: view(room), snap: room.snap });
   if (room.hostPid === pid) setEngine(room, socket);
   update(room);
+  if (isNew) announce(room, `${mine} (${room.seats[mine].name}) joined the auction`);
 }
 
 io.on('connection', socket => {
   socket.data.pid = clean(socket.handshake.auth.pid, 64) || socket.id;
+  let count = 0, since = Date.now();          // ignore floods from one connection
+  socket.use((packet, next) => {
+    if (Date.now() - since > 1000) { since = Date.now(); count = 0; }
+    if (++count <= 60) next();
+  });
   const current = () => rooms.get(socket.data.code);
   const on = (ev, fn) => socket.on(ev, (data, reply) =>
     fn(data || {}, typeof reply === 'function' ? reply : () => {}));
@@ -100,7 +138,7 @@ io.on('connection', socket => {
   on('snap', snap => {
     const room = current();
     if (!room || room.engine !== socket.id) return;
-    room.snap = snap; room.touched = Date.now();
+    room.snap = snap; room.touched = room.snapAt = Date.now();
     const started = snap.currentIndex >= 0;
     socket.to(room.code).emit('snap', snap);
     if (started !== room.started) { room.started = started; update(room); }
@@ -109,7 +147,7 @@ io.on('connection', socket => {
   on('action', a => {
     const room = current();
     const team = room && teamOf(room, socket.data.pid);
-    if (!team) return;
+    if (!team || a.type === 'system') return;
     if (a.type === 'chat') a.text = clean(a.text, 200);
     io.to(room.engine).emit('action', { ...a, team, name: room.seats[team].name });
   });

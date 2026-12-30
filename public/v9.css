@@ -1,0 +1,6 @@
+.prestart nav.tabs,.prestart #upNextBtn,.prestart .host-bar,.prestart #poolCard,.prestart #miniBar,.prestart header [onclick^="downloadS"]{display:none!important}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin-bottom:14px;border:1px solid var(--border);border-radius:14px}
+.mode-tabs button{border:0;border-radius:10px;padding:10px;font-weight:700;background:transparent;color:var(--ink-muted);cursor:pointer}
+.mode-tabs button.on{background:var(--gold);color:#111}
+#roomCodeInput{letter-spacing:.3em;font-weight:700;text-align:center}
+.join-mode #hostRoomSettings{display:none!important}
